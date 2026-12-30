@@ -59,9 +59,6 @@ const float4 cSSSControls1			: register(PBR_PS_FLOAT_SSSCONTROLS1);
 #define g_f1SSS_CurvatureFlip			(cSSSControls1.z)
 #define g_f1SSS_CurvatureExponent		(cSSSControls1.w)
 
-// const float4 cSSSControls2			: register(PBR_PS_FLOAT_SSSCONTROLS2);
-// #define g_f1SSSPower					(cSSSControls2.x)
-
 const float4 cNormalMapControls		: register(PBR_PS_FLOAT_NORMALMAPCONTROLS);
 #define g_f3NormalMapFlips				(cNormalMapControls.xyz)
 #define g_f1NormalMapFactor				(cNormalMapControls.w)
