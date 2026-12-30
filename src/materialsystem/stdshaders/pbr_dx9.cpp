@@ -705,7 +705,7 @@ BEGIN_VS_SHADER(PBR_Model_SD, "PBR shader")
 			// c4, c5
 			if(bHasSubSurfaceScattering)
 			{
-				// No additional Controls right now
+				// Thickness and curvature controls (c4), plus color and intensity (c5).
 				float4 cSSSControls1;
 				cSSSControls1.x = GetBool(SSS_ThicknessFlip) ? 1.0f : 0.0f;
 				cSSSControls1.y = GetFloat(SSS_ThicknessExponent);
