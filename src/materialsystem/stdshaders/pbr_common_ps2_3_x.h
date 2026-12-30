@@ -7,10 +7,16 @@
 #ifndef PBR_COMMON_H_
 #define PBR_COMMON_H_
 
+#include "pbr_registermap.h"
+
 // Universal Constants
 static const float EPSILON = 0.00001;
 
 sampler Sampler_SSSLUT : register(s9);
+
+const float4 cSSSControls2 : register(PBR_PS_FLOAT_SSSCONTROLS2);
+#define g_f3SSS_Color (cSSSControls2.rgb)
+#define g_f1SSS_Intensity (cSSSControls2.w)
 
 // I'm tried of passing 2000 Variables into every Function. Just fill this Thing and pass it on
 struct PBR_Data_t
@@ -177,6 +183,13 @@ void calculateLight(PBR_Data_t info, float3 f3LightDir, float3 f3LightIntensity,
 		// Lerp between SSS Results and regular N.L based on the Thickness of the Material
 		// With increasing Thickness, less SSS
 		f3LightWrap = lerp(f3LightWrap, (float3)NdotL, info.f1Thickness);
+
+		// Tint and scale only the subsurface-scattering contribution.
+		// White color and intensity 1.0 preserve the original shader behavior;
+		// intensity 0.0 returns to ordinary diffuse N.L lighting.
+		float3 f3SSSContribution = f3LightWrap - (float3)NdotL;
+		f3SSSContribution *= max(g_f3SSS_Color, 0.0f) * max(g_f1SSS_Intensity, 0.0f);
+		f3LightWrap = (float3)NdotL + f3SSSContribution;
 
 		// Only apply SSS to Diffuse, not Specular!
 		f3DiffuseLight = diffuseBRDF * f3LightIntensity * f3LightWrap * f1MicroShadows;
