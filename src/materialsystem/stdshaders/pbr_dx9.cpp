@@ -114,6 +114,8 @@ BEGIN_VS_SHADER(PBR_Model_SD, "PBR shader")
 		SHADER_PARAM(SSS_CurvatureFlip,			SHADER_PARAM_TYPE_BOOL, "", "Flips the Curvature texture from $SSSControlTexture.")
 		SHADER_PARAM(SSS_CurvatureExponent,		SHADER_PARAM_TYPE_FLOAT, "", "Exponent Factor for the Curvature Texture.")
 		SHADER_PARAM(SSS_PreintegrationLUT,		SHADER_PARAM_TYPE_TEXTURE, "", "[RGB] Preintegration Lookup-Texture.\nX is Theta, Y is 1/Curvature.")
+		SHADER_PARAM(SSS_Color,					SHADER_PARAM_TYPE_VEC3, "", "Tint for the subsurface-scattering contribution. White preserves the original SSS color.")
+		SHADER_PARAM(SSS_Intensity,				SHADER_PARAM_TYPE_FLOAT, "", "Scales the subsurface-scattering contribution. 0 disables the SSS effect.")
 
 		Declare_EmissiveBlendParameters()
 
@@ -204,6 +206,8 @@ BEGIN_VS_SHADER(PBR_Model_SD, "PBR shader")
 
 		DefaultFloat(SSS_ThicknessExponent, 1.0f);
 		DefaultFloat(SSS_CurvatureExponent, 1.0f);
+		DefaultFloat3(SSS_Color, 1.0f, 1.0f, 1.0f);
+		DefaultFloat(SSS_Intensity, 1.0f);
 
 		DefaultFloat(NormalMapFactor, 1.0f);
 		DefaultFloat(SpecularFactor, 1.0f);
@@ -709,11 +713,10 @@ BEGIN_VS_SHADER(PBR_Model_SD, "PBR shader")
 				cSSSControls1.w = GetFloat(SSS_CurvatureExponent);
 				pShaderAPI->SetPixelShaderConstant(PBR_PS_FLOAT_SSSCONTROLS1, cSSSControls1);
 
-				/*
 				float4 cSSSControls2 = 0.0f;
-				cSSSControls2.x = GetFloat(SSSPowerScale);
+				cSSSControls2.xyz = GetFloat3(SSS_Color);
+				cSSSControls2.w = GetFloat(SSS_Intensity);
 				pShaderAPI->SetPixelShaderConstant(PBR_PS_FLOAT_SSSCONTROLS2, cSSSControls2);
-				*/
 			}
 
 			// c6
